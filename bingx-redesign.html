@@ -1,0 +1,2065 @@
+---
+layout: null
+title: BingX Redesign Prototype
+permalink: /bingx-redesign/
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BingX 重设计原型</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #0b0f17;
+      --bg-elevated-1: #101724;
+      --bg-elevated-2: #131d2c;
+      --bg-elevated-3: #182335;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-strong: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-default: rgba(255, 255, 255, 0.12);
+      --border-brand: rgba(47, 107, 255, 0.45);
+      --text-primary: #f5f7fa;
+      --text-secondary: #a7b1c2;
+      --text-tertiary: #7d8798;
+      --brand-primary: #2f6bff;
+      --brand-primary-hover: #4a7dff;
+      --brand-accent: #14c8ff;
+      --success: #00c087;
+      --warning: #f5b546;
+      --error: #f04452;
+      --shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.32);
+      --glow-brand: 0 0 0 1px rgba(47, 107, 255, 0.3), 0 18px 36px rgba(47, 107, 255, 0.22);
+      --radius-card: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --container: 1200px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(47, 107, 255, 0.18), transparent 28%),
+        radial-gradient(circle at 18% 20%, rgba(20, 200, 255, 0.1), transparent 26%),
+        linear-gradient(180deg, #0b0f17 0%, #0f1724 50%, #0b0f17 100%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent 92%);
+      z-index: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      width: min(calc(100% - 48px), var(--container));
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 104px 0;
+    }
+
+    .section-header {
+      display: grid;
+      gap: 14px;
+      max-width: 620px;
+      margin-bottom: 40px;
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(47, 107, 255, 0.12);
+      border: 1px solid rgba(47, 107, 255, 0.2);
+      color: var(--brand-accent);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .section h2,
+    .footer-cta h2 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 46px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .section p,
+    .footer-cta p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 17px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(20px);
+      background: rgba(11, 15, 23, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 72px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(20, 200, 255, 0.9), rgba(47, 107, 255, 0.95));
+      box-shadow: var(--glow-brand);
+      font-size: 15px;
+    }
+
+    .brand-copy {
+      display: grid;
+      line-height: 1.05;
+      gap: 4px;
+    }
+
+    .brand-copy span:last-child {
+      color: var(--text-tertiary);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav-links,
+    .nav-actions,
+    .hero-actions,
+    .hero-pills,
+    .trust-logos,
+    .product-meta,
+    .cta-actions,
+    .footer-grid {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      gap: 26px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand-primary-hover), var(--brand-primary));
+      color: white;
+      box-shadow: var(--glow-brand);
+    }
+
+    .btn-secondary {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-default);
+    }
+
+    .btn-ghost {
+      min-height: 40px;
+      padding: 0 18px;
+      color: var(--text-secondary);
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-ghost:hover,
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .hero {
+      padding: 48px 0 88px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      align-items: center;
+      gap: 48px;
+      min-height: 760px;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 24px;
+      max-width: 590px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--brand-accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--brand-accent);
+      box-shadow: 0 0 16px rgba(20, 200, 255, 0.8);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(52px, 7vw, 68px);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #ffffff 0%, #9cc3ff 55%, #57e3ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 18px;
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .hero-pills,
+    .trust-logos {
+      gap: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(0, 192, 135, 0.7);
+    }
+
+    .trust-note {
+      display: grid;
+      gap: 16px;
+      padding-top: 12px;
+    }
+
+    .trust-logos {
+      color: var(--text-tertiary);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .trust-logos span {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hero-visual {
+      position: relative;
+      min-height: 630px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(28px);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .ambient-orb.one {
+      width: 180px;
+      height: 180px;
+      background: rgba(47, 107, 255, 0.35);
+      top: 70px;
+      right: 24px;
+    }
+
+    .ambient-orb.two {
+      width: 140px;
+      height: 140px;
+      background: rgba(20, 200, 255, 0.24);
+      bottom: 90px;
+      left: 20px;
+    }
+
+    .terminal {
+      position: relative;
+      width: min(100%, 620px);
+      padding: 20px;
+      border-radius: 28px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+        rgba(16, 23, 36, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(24px);
+      overflow: hidden;
+    }
+
+    .terminal::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(20, 200, 255, 0.3), rgba(47, 107, 255, 0.12), rgba(255, 255, 255, 0.04));
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .terminal-tabs {
+      display: flex;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .terminal-tabs span {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .terminal-tabs span.active {
+      background: rgba(47, 107, 255, 0.18);
+      color: white;
+      box-shadow: inset 0 0 0 1px rgba(47, 107, 255, 0.28);
+    }
+
+    .terminal-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .terminal-status strong {
+      color: var(--success);
+      font-size: 18px;
+    }
+
+    .chart-panel {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 16px;
+    }
+
+    .chart-card,
+    .orderbook,
+    .mini-card,
+    .metric-card,
+    .product-card,
+    .adv-card,
+    .step-card,
+    .faq-item,
+    .scenario-panel,
+    .security-panel,
+    .footer-cta {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .chart-card,
+    .orderbook {
+      border-radius: 20px;
+      padding: 18px;
+      min-height: 290px;
+    }
+
+    .chart-heading,
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .chart-heading strong,
+    .chart-meta strong {
+      font-size: 16px;
+    }
+
+    .chart-meta span,
+    .order-row span,
+    .order-label,
+    .mini-card small,
+    .metric-card small,
+    .scenario-highlights li,
+    .security-list li,
+    .risk-row span:last-child {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .chart-value {
+      margin-top: 14px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .chart-value strong {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .chart-value span {
+      color: var(--success);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .chart-graph {
+      position: relative;
+      height: 180px;
+      margin-top: 18px;
+      border-radius: 16px;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(47, 107, 255, 0.12), rgba(47, 107, 255, 0));
+      background-size: 48px 48px, 48px 48px, cover;
+      overflow: hidden;
+    }
+
+    .chart-graph svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .orderbook {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+
+    .orderbook h3,
+    .products-grid h3,
+    .adv-card h3,
+    .step-card h3,
+    .faq-question span,
+    .scenario-panel h3,
+    .security-copy h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .order-columns,
+    .order-row,
+    .mini-grid,
+    .metrics-grid,
+    .products-grid,
+    .adv-grid,
+    .steps-grid,
+    .security-grid {
+      display: grid;
+    }
+
+    .order-columns,
+    .order-row {
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .order-label {
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .order-row strong {
+      font-size: 14px;
+    }
+
+    .mini-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .mini-card {
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% -30% 10%;
+      height: 60%;
+      background: radial-gradient(circle, rgba(47, 107, 255, 0.26), transparent 70%);
+      pointer-events: none;
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .floating-stat {
+      position: absolute;
+      border-radius: 22px;
+      padding: 16px 18px;
+      width: 220px;
+      background: rgba(18, 27, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(18px);
+    }
+
+    .floating-stat.top {
+      top: 46px;
+      right: -24px;
+    }
+
+    .floating-stat.bottom {
+      left: -34px;
+      bottom: 56px;
+    }
+
+    .floating-stat small {
+      color: var(--text-tertiary);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .floating-stat strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 28px;
+    }
+
+    .floating-stat p {
+      margin: 8px 0 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .floating-stat .positive {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .floating-stat .negative {
+      color: var(--warning);
+      font-weight: 700;
+    }
+
+    .metrics-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .metric-card,
+    .product-card,
+    .adv-card,
+    .step-card {
+      border-radius: 22px;
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before,
+    .product-card::before,
+    .adv-card::before,
+    .step-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(47, 107, 255, 0.08), transparent 42%);
+      pointer-events: none;
+    }
+
+    .metric-card strong {
+      display: block;
+      margin: 14px 0 10px;
+      font-size: clamp(30px, 4vw, 38px);
+      line-height: 1.05;
+    }
+
+    .metric-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .product-meta {
+      gap: 10px;
+      margin-top: 18px;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .icon-wrap {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(47, 107, 255, 0.2), rgba(20, 200, 255, 0.16));
+      border: 1px solid rgba(47, 107, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      margin-bottom: 22px;
+    }
+
+    .icon-wrap svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--brand-accent);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .product-card p,
+    .adv-card p,
+    .step-card p,
+    .scenario-panel p,
+    .security-copy p {
+      margin: 12px 0 0;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .products-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .product-card:hover,
+    .adv-card:hover,
+    .step-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(47, 107, 255, 0.26);
+      box-shadow: 0 22px 40px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(47, 107, 255, 0.16);
+    }
+
+    .link-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      color: #d8e6ff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .link-arrow::after {
+      content: "->";
+      color: var(--brand-accent);
+    }
+
+    .scenarios {
+      padding-top: 88px;
+    }
+
+    .scenario-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 22px;
+    }
+
+    .scenario-tabs {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .scenario-tab {
+      text-align: left;
+      padding: 18px 18px 18px 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .scenario-tab strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .scenario-tab.active {
+      background: linear-gradient(135deg, rgba(47, 107, 255, 0.18), rgba(20, 200, 255, 0.08));
+      border-color: rgba(47, 107, 255, 0.3);
+      transform: translateY(-1px);
+      box-shadow: var(--glow-brand);
+    }
+
+    .scenario-panel {
+      display: none;
+      border-radius: 28px;
+      padding: 30px;
+      min-height: 420px;
+      grid-template-columns: 1fr 360px;
+      gap: 28px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .scenario-panel.active {
+      display: grid;
+    }
+
+    .scenario-content {
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .scenario-highlights {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .scenario-highlights li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 14px;
+    }
+
+    .scenario-highlights li::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--brand-accent), var(--brand-primary));
+      box-shadow: 0 0 14px rgba(20, 200, 255, 0.5);
+    }
+
+    .scenario-card {
+      border-radius: 24px;
+      padding: 22px;
+      background: rgba(8, 12, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .scenario-chart {
+      height: 174px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at top right, rgba(20, 200, 255, 0.18), transparent 28%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scenario-chart svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .risk-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .risk-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .risk-row strong {
+      font-size: 14px;
+    }
+
+    .adv-grid,
+    .steps-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .adv-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(20, 200, 255, 0.85), rgba(47, 107, 255, 0.18));
+    }
+
+    .step-index {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: var(--brand-accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .step-emphasis {
+      margin-top: 16px;
+      font-size: 42px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      color: rgba(255, 255, 255, 0.08);
+    }
+
+    .rewards .reward-panel,
+    .footer-cta {
+      border-radius: 30px;
+      padding: 38px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(20, 200, 255, 0.26), transparent 24%),
+        radial-gradient(circle at 16% 70%, rgba(47, 107, 255, 0.22), transparent 34%),
+        linear-gradient(135deg, rgba(20, 200, 255, 0.1), rgba(47, 107, 255, 0.2), rgba(7, 13, 25, 0.94));
+      border: 1px solid rgba(47, 107, 255, 0.18);
+      box-shadow: 0 26px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    .reward-panel {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .reward-content {
+      display: grid;
+      gap: 18px;
+      max-width: 600px;
+    }
+
+    .reward-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .reward-item {
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(8, 12, 20, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .reward-item strong {
+      display: block;
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    .reward-item span {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .reward-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #dff6ff;
+      font-size: 13px;
+    }
+
+    .security-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .security-panel {
+      border-radius: 28px;
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .security-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .security-score {
+      text-align: right;
+    }
+
+    .security-score strong {
+      display: block;
+      font-size: 40px;
+      line-height: 1;
+      color: var(--brand-accent);
+    }
+
+    .security-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .security-card {
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .security-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 18px;
+    }
+
+    .security-card span {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .security-copy {
+      border-radius: 28px;
+      padding: 30px;
+      background: rgba(9, 14, 24, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      gap: 20px;
+      align-content: start;
+    }
+
+    .security-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 16px;
+    }
+
+    .security-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 14px;
+    }
+
+    .security-list li::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--success);
+      box-shadow: 0 0 14px rgba(0, 192, 135, 0.54);
+    }
+
+    .faq-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .faq-item {
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      padding: 22px 24px;
+      background: transparent;
+      color: var(--text-primary);
+      border: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .faq-question svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--brand-accent);
+      fill: none;
+      stroke-width: 2;
+      transition: transform 160ms ease;
+      flex-shrink: 0;
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      color: var(--text-secondary);
+      padding: 0 24px;
+      transition: max-height 220ms ease, padding 220ms ease;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 180px;
+      padding: 0 24px 24px;
+    }
+
+    .faq-item.open .faq-question svg {
+      transform: rotate(45deg);
+    }
+
+    .cta-actions {
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .site-footer {
+      padding: 0 0 60px;
+    }
+
+    .footer-grid {
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .footer-brand {
+      max-width: 320px;
+    }
+
+    .footer-brand p {
+      margin: 12px 0 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .footer-links {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 24px;
+      flex: 1;
+    }
+
+    .footer-column {
+      display: grid;
+      gap: 10px;
+    }
+
+    .footer-column strong {
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 2px;
+    }
+
+    .footer-column a {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      color: var(--text-tertiary);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1180px) {
+      .hero-grid,
+      .reward-panel,
+      .security-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scenario-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .scenario-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .products-grid,
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .adv-grid,
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        order: -1;
+        min-height: 560px;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .container {
+        width: min(calc(100% - 32px), var(--container));
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 24px;
+      }
+
+      .hero-grid {
+        min-height: auto;
+        gap: 24px;
+      }
+
+      .chart-panel,
+      .scenario-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .scenario-panel {
+        padding: 24px;
+      }
+
+      .terminal {
+        padding: 16px;
+      }
+
+      .mini-grid,
+      .security-matrix,
+      .footer-links {
+        grid-template-columns: 1fr;
+      }
+
+      .scenario-tabs,
+      .metrics-grid,
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .floating-stat {
+        position: static;
+        width: auto;
+        margin-top: 16px;
+      }
+
+      .hero-visual {
+        display: block;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .section {
+        padding: 72px 0;
+      }
+
+      .topbar-inner {
+        min-height: 64px;
+      }
+
+      .brand-copy span:last-child,
+      .nav-actions .btn-ghost {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 46px;
+      }
+
+      .hero-copy p,
+      .section p {
+        font-size: 16px;
+      }
+
+      .btn,
+      .btn-secondary,
+      .btn-primary {
+        min-height: 46px;
+      }
+
+      .hero-actions,
+      .cta-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .reward-panel,
+      .footer-cta {
+        padding: 28px;
+      }
+
+      .footer-grid,
+      .footer-bottom {
+        flex-direction: column;
+      }
+
+      .footer-links {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top">
+          <span class="brand-mark">BX</span>
+          <span class="brand-copy">
+            <span>BingX Neo</span>
+            <span>Global Trading Experience</span>
+          </span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a href="#products">现货</a>
+          <a href="#products">合约</a>
+          <a href="#scenarios">跟单</a>
+          <a href="#rewards">激励计划</a>
+          <a href="#security">安全中心</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-ghost" href="#faq">帮助中心</a>
+          <a class="btn btn-secondary" href="#footer-cta">下载 App</a>
+          <a class="btn btn-primary" href="#footer-cta">立即注册</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">深色科技金融首页原型</span>
+            <h1>更专业的 <span>全球加密交易平台</span></h1>
+            <p>围绕高转化目标重构信息层级：先建立信任，再展示产品能力，最后用清晰的注册与下载路径收口，让新用户更快完成首访到注册的关键动作。</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#footer-cta">立即注册</a>
+              <a class="btn btn-secondary" href="#products">开始交易</a>
+            </div>
+            <div class="hero-pills">
+              <span class="pill">多层安全防护</span>
+              <span class="pill">低延迟撮合引擎</span>
+              <span class="pill">全球流动性网络</span>
+            </div>
+            <div class="trust-note">
+              <div class="trust-logos">
+                <span>Spot</span>
+                <span>Futures</span>
+                <span>Copy</span>
+                <span>Earn</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="ambient-orb one"></div>
+            <div class="ambient-orb two"></div>
+            <div class="terminal">
+              <div class="terminal-header">
+                <div class="terminal-tabs">
+                  <span class="active">专业版</span>
+                  <span>跟单</span>
+                  <span>理财</span>
+                </div>
+                <div class="terminal-status">
+                  <span>BTC/USDT</span>
+                  <strong>72,645</strong>
+                </div>
+              </div>
+
+              <div class="chart-panel">
+                <div class="chart-card">
+                  <div class="chart-heading">
+                    <strong>市场概览</strong>
+                    <span class="pill">24H +6.42%</span>
+                  </div>
+                  <div class="chart-value">
+                    <strong>$72,645.21</strong>
+                    <span>+4,381.09</span>
+                  </div>
+                  <div class="chart-graph" aria-hidden="true">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stop-color="#14c8ff"></stop>
+                          <stop offset="100%" stop-color="#2f6bff"></stop>
+                        </linearGradient>
+                        <linearGradient id="fillGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="rgba(20,200,255,0.48)"></stop>
+                          <stop offset="100%" stop-color="rgba(20,200,255,0)"></stop>
+                        </linearGradient>
+                      </defs>
+                      <path d="M0,78 C12,70 18,52 30,54 C42,56 44,72 55,64 C62,58 67,28 78,32 C85,34 91,40 100,18 L100,100 L0,100 Z" fill="url(#fillGradient)" opacity="0.75"></path>
+                      <path d="M0,78 C12,70 18,52 30,54 C42,56 44,72 55,64 C62,58 67,28 78,32 C85,34 91,40 100,18" fill="none" stroke="url(#lineGradient)" stroke-width="2.4"></path>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="orderbook">
+                  <div class="chart-meta">
+                    <strong>流动性深度</strong>
+                    <span>更新中</span>
+                  </div>
+                  <div class="order-columns">
+                    <span class="order-label">Bid</span>
+                    <span class="order-label">Ask</span>
+                  </div>
+                  <div class="order-row">
+                    <strong style="color: var(--success)">72,614.2</strong>
+                    <span>4.22 BTC</span>
+                  </div>
+                  <div class="order-row">
+                    <strong style="color: var(--success)">72,610.8</strong>
+                    <span>7.01 BTC</span>
+                  </div>
+                  <div class="order-row">
+                    <strong style="color: var(--success)">72,602.9</strong>
+                    <span>5.88 BTC</span>
+                  </div>
+                  <div class="order-row">
+                    <strong style="color: var(--error)">72,649.8</strong>
+                    <span>3.11 BTC</span>
+                  </div>
+                  <div class="order-row">
+                    <strong style="color: var(--error)">72,655.7</strong>
+                    <span>6.18 BTC</span>
+                  </div>
+                  <div class="order-row">
+                    <strong style="color: var(--error)">72,662.5</strong>
+                    <span>8.04 BTC</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mini-grid">
+                <div class="mini-card">
+                  <small>复制收益率</small>
+                  <strong>+128%</strong>
+                </div>
+                <div class="mini-card">
+                  <small>VIP 手续费</small>
+                  <strong>0.02%</strong>
+                </div>
+                <div class="mini-card">
+                  <small>系统在线率</small>
+                  <strong>99.99%</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="floating-stat top">
+              <small>新用户奖励</small>
+              <strong>$6,200</strong>
+              <p>注册、入金与首单任务拆解，强化转化动机。</p>
+            </div>
+
+            <div class="floating-stat bottom">
+              <small>跟单交易</small>
+              <strong class="positive">+18.4%</strong>
+              <p>达人组合与风险分层可视化，帮助新手更快做决定。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">Trust Metrics</span>
+            <h2>用第一屏下方的数据与背书，快速建立平台信任感</h2>
+            <p>数据卡片强调“真实、稳定、全球化”，减少用户对平台规模和安全性的疑虑。</p>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <small>24H 交易量</small>
+              <strong>$12.8B</strong>
+              <p>高流动性带来更低滑点与更顺畅的交易体验。</p>
+            </article>
+            <article class="metric-card">
+              <small>支持交易对</small>
+              <strong>1000+</strong>
+              <p>覆盖主流资产、热点叙事与策略型交易需求。</p>
+            </article>
+            <article class="metric-card">
+              <small>全球服务用户</small>
+              <strong>10M+</strong>
+              <p>国际化体验与多语种支持提升全球用户可达性。</p>
+            </article>
+            <article class="metric-card">
+              <small>系统稳定性</small>
+              <strong>99.99%</strong>
+              <p>以稳定撮合、风险控制和资金安全为产品核心。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="products">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">Products</span>
+            <h2>完整产品矩阵，用专业金融体验承接不同交易意图</h2>
+            <p>通过统一的深色卡片体系、清晰的标签与一致 CTA，帮助用户快速进入最符合需求的产品场景。</p>
+          </div>
+
+          <div class="products-grid">
+            <article class="product-card">
+              <div class="icon-wrap">
+                <svg viewBox="0 0 24 24"><path d="M5 15l4-4 3 3 7-7"></path><path d="M14 7h5v5"></path></svg>
+              </div>
+              <h3>现货交易</h3>
+              <p>更快完成买币、卖币与资产配置，用清晰报价和低学习成本承接首访流量。</p>
+              <div class="product-meta"><span>1000+ 币种</span><span>深度流动性</span></div>
+              <a class="link-arrow" href="#footer-cta">立即体验</a>
+            </article>
+
+            <article class="product-card">
+              <div class="icon-wrap">
+                <svg viewBox="0 0 24 24"><path d="M4 18V8"></path><path d="M10 18V4"></path><path d="M16 18v-6"></path><path d="M22 18V10"></path></svg>
+              </div>
+              <h3>合约交易</h3>
+              <p>强调低延迟撮合、风控层级与多策略入口，面向更专业的交易用户。</p>
+              <div class="product-meta"><span>低滑点</span><span>高性能引擎</span></div>
+              <a class="link-arrow" href="#footer-cta">开始交易</a>
+            </article>
+
+            <article class="product-card">
+              <div class="icon-wrap">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path><circle cx="12" cy="12" r="9"></circle></svg>
+              </div>
+              <h3>跟单交易</h3>
+              <p>用“达人收益 + 风险等级 + 复制门槛”三层信息，降低新手决策成本。</p>
+              <div class="product-meta"><span>新手友好</span><span>组合分层</span></div>
+              <a class="link-arrow" href="#footer-cta">查看达人</a>
+            </article>
+
+            <article class="product-card">
+              <div class="icon-wrap">
+                <svg viewBox="0 0 24 24"><path d="M6 20h12"></path><path d="M7 16l5-12 5 12"></path></svg>
+              </div>
+              <h3>理财产品</h3>
+              <p>为长期持有用户提供稳健入口，用明确收益区间和期限标签强化理解效率。</p>
+              <div class="product-meta"><span>稳健收益</span><span>灵活期限</span></div>
+              <a class="link-arrow" href="#footer-cta">查看产品</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section scenarios" id="scenarios">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">User Scenarios</span>
+            <h2>把复杂产品翻译成面向不同用户的清晰场景</h2>
+            <p>通过场景化信息组织，不再让所有用户面对同一堆产品名词，而是先选择目标，再进入对应交易路径。</p>
+          </div>
+
+          <div class="scenario-layout">
+            <div class="scenario-tabs" role="tablist" aria-label="用户场景">
+              <button class="scenario-tab active" data-target="scenario-beginner" role="tab" aria-selected="true">
+                <strong>新手用户</strong>
+                <span>低门槛注册、买币与跟单路径</span>
+              </button>
+              <button class="scenario-tab" data-target="scenario-pro" role="tab" aria-selected="false">
+                <strong>专业交易者</strong>
+                <span>高频交易、深度与图表工具</span>
+              </button>
+              <button class="scenario-tab" data-target="scenario-copy" role="tab" aria-selected="false">
+                <strong>跟单用户</strong>
+                <span>收益表现、风控与策略筛选</span>
+              </button>
+              <button class="scenario-tab" data-target="scenario-investor" role="tab" aria-selected="false">
+                <strong>长期持有者</strong>
+                <span>理财收益、资产配置与安全性</span>
+              </button>
+            </div>
+
+            <article class="scenario-panel active" id="scenario-beginner">
+              <div class="scenario-content">
+                <span class="section-kicker">Beginner Path</span>
+                <h3>30 秒完成注册，3 步开启第一笔交易</h3>
+                <p>该场景优先显示低门槛入口，弱化专业指标，把“开户注册 -> 快速入金 -> 一键买币/跟单”做成高转化路径。</p>
+                <ul class="scenario-highlights">
+                  <li>将注册、下载 App 与首单奖励保持同一视觉主线。</li>
+                  <li>把原本分散的活动信息整合为单一任务流，减少犹豫。</li>
+                  <li>通过风险标签与说明文字，降低对跟单和交易的心理门槛。</li>
+                </ul>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="#footer-cta">新手立即注册</a>
+                  <a class="btn btn-secondary" href="#rewards">查看奖励</a>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <strong>新手模式可视化</strong>
+                <div class="scenario-chart" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path d="M0,72 C16,60 18,70 30,48 C42,26 48,54 58,40 C68,26 76,22 100,8" fill="none" stroke="#14c8ff" stroke-width="2.4"></path>
+                    <path d="M0,82 C16,66 18,74 30,58 C42,42 48,62 58,48 C68,36 76,28 100,18 L100,100 L0,100 Z" fill="rgba(20,200,255,0.16)"></path>
+                  </svg>
+                </div>
+                <div class="risk-grid">
+                  <div class="risk-row"><strong>注册转化</strong><span>+18%</span></div>
+                  <div class="risk-row"><strong>首单完成率</strong><span>+11%</span></div>
+                  <div class="risk-row"><strong>App 下载率</strong><span>+24%</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="scenario-panel" id="scenario-pro">
+              <div class="scenario-content">
+                <span class="section-kicker">Pro Trader</span>
+                <h3>强化深度、性能与工具，承接专业用户的决策逻辑</h3>
+                <p>将合约交易、深度流动性、订单簿与风险管理信息前置，提升专业用户对平台执行力的信任。</p>
+                <ul class="scenario-highlights">
+                  <li>更大的行情可视区域与更明确的市场状态标签。</li>
+                  <li>把高频用户最看重的低延迟、低滑点和 API 能力放在首屏附近。</li>
+                  <li>深色界面降低视觉疲劳，适配长时间盯盘场景。</li>
+                </ul>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="#footer-cta">进入专业版</a>
+                  <a class="btn btn-secondary" href="#security">查看风控能力</a>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <strong>专业交易视图</strong>
+                <div class="scenario-chart" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path d="M6,78 L18,54 L24,58 L38,28 L48,44 L58,22 L70,36 L80,20 L92,26" fill="none" stroke="#2f6bff" stroke-width="2.4"></path>
+                    <path d="M10,88 L10,60 M24,88 L24,44 M38,88 L38,30 M52,88 L52,38 M66,88 L66,26 M80,88 L80,18" stroke="rgba(255,255,255,0.18)" stroke-width="1"></path>
+                  </svg>
+                </div>
+                <div class="risk-grid">
+                  <div class="risk-row"><strong>订单执行</strong><span>&lt; 10ms</span></div>
+                  <div class="risk-row"><strong>深度覆盖</strong><span>Top Tier</span></div>
+                  <div class="risk-row"><strong>风控等级</strong><span>A+</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="scenario-panel" id="scenario-copy">
+              <div class="scenario-content">
+                <span class="section-kicker">Copy Trading</span>
+                <h3>突出达人表现和风险标签，让跟单决策更加透明</h3>
+                <p>把收益、回撤、胜率与策略风格统一为一套卡片体系，帮助用户快速比较达人质量，而不是被复杂图表劝退。</p>
+                <ul class="scenario-highlights">
+                  <li>为每位达人增加可解释的风险区间与策略标签。</li>
+                  <li>强调“推荐组合”而非仅显示单个高收益账户。</li>
+                  <li>把复制门槛和资金建议做成固定格式，提升可读性。</li>
+                </ul>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="#footer-cta">查看达人</a>
+                  <a class="btn btn-secondary" href="#faq">了解跟单规则</a>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <strong>达人组合面板</strong>
+                <div class="risk-grid">
+                  <div class="risk-row"><strong>Alpha Macro</strong><span class="positive">+34.8%</span></div>
+                  <div class="risk-row"><strong>Balanced Momentum</strong><span class="positive">+21.1%</span></div>
+                  <div class="risk-row"><strong>Low Vol Trend</strong><span>风险 2/5</span></div>
+                  <div class="risk-row"><strong>建议起投</strong><span>100 USDT</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="scenario-panel" id="scenario-investor">
+              <div class="scenario-content">
+                <span class="section-kicker">Long-Term Investor</span>
+                <h3>为长期持有者提供稳健理财入口与资产安全感</h3>
+                <p>这个场景的视觉重心不在刺激交易，而在稳定收益、资金保护与资产配置，形成与高频交易差异化的叙事。</p>
+                <ul class="scenario-highlights">
+                  <li>把活期、定期与策略型产品分层展示，降低理解难度。</li>
+                  <li>收益率、期限与赎回规则采用固定结构卡片，便于横向比较。</li>
+                  <li>安全保障模块在此场景中更靠前，增强信任链路。</li>
+                </ul>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="#footer-cta">查看理财</a>
+                  <a class="btn btn-secondary" href="#security">查看安全说明</a>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <strong>理财产品概览</strong>
+                <div class="risk-grid">
+                  <div class="risk-row"><strong>灵活理财</strong><span>APR 4.5%</span></div>
+                  <div class="risk-row"><strong>90 天定期</strong><span>APR 12.0%</span></div>
+                  <div class="risk-row"><strong>赎回时间</strong><span>T+1</span></div>
+                  <div class="risk-row"><strong>资产保护</strong><span>多层风控</span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">Advantages</span>
+            <h2>用更成熟的金融科技表达方式讲清楚平台优势</h2>
+            <p>从“炫酷展示”切换到“专业可信”，让每一张优势卡都对应真实的决策理由。</p>
+          </div>
+
+          <div class="adv-grid">
+            <article class="adv-card">
+              <div class="icon-wrap">
+                <svg viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M4 12h16"></path><path d="M18 6l-12 12"></path></svg>
+              </div>
+              <h3>低延迟撮合</h3>
+              <p>对专业用户而言，性能不是附加项，而是平台可信度的一部分。通过性能指标可视化强化这一认知。</p>
+            </article>
+            <article class="adv-card">
+              <div class="icon-wrap">
+                <svg viewBox="0 0 24 24"><path d="M12 21c4.97 0 9-4.03 9-9"></path><path d="M3 12c0-4.97 4.03-9 9-9"></path><path d="M8 12h8"></path></svg>
+              </div>
+              <h3>深度流动性</h3>
+              <p>强化“全球流动性网络”概念，用订单簿和深度标签呈现更直接的市场理解。</p>
+            </article>
+            <article class="adv-card">
+              <div class="icon-wrap">
+                <svg viewBox="0 0 24 24"><path d="M12 21s7-3.5 7-10V5l-7-2-7 2v6c0 6.5 7 10 7 10z"></path></svg>
+              </div>
+              <h3>多层安全风控</h3>
+              <p>从资金安全、交易风控、账户保护三层结构向用户解释安全能力，而不是只放一个“安全”口号。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">Getting Started</span>
+            <h2>新手 3 步流程，直接为注册和首单转化服务</h2>
+            <p>用更少的文字和更明确的动作，把复杂金融平台翻译成简单直接的开始路径。</p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="step-card">
+              <div class="step-index">Step 01</div>
+              <h3>注册账户</h3>
+              <p>统一以“立即注册”为主 CTA，确保首页任意关键区块都指向同一动作。</p>
+              <div class="step-emphasis">01</div>
+            </article>
+            <article class="step-card">
+              <div class="step-index">Step 02</div>
+              <h3>快速入金</h3>
+              <p>通过深色卡片中的图标和引导文案，帮助用户理解买币、充值与法币入口。</p>
+              <div class="step-emphasis">02</div>
+            </article>
+            <article class="step-card">
+              <div class="step-index">Step 03</div>
+              <h3>开始交易</h3>
+              <p>根据用户类型推荐现货、合约或跟单路径，而不是让所有人自己判断。</p>
+              <div class="step-emphasis">03</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section rewards" id="rewards">
+        <div class="container">
+          <div class="reward-panel">
+            <div class="reward-content">
+              <span class="reward-tag">高转化激励模块</span>
+              <h2>把奖励信息做成专业平台的任务流，而不是低价促销海报</h2>
+              <p>奖励区应当强化“立即开始”的理由，但视觉仍然保持高级、克制和可信。通过分阶段任务结构，用户更容易理解下一步该做什么。</p>
+              <div class="cta-actions">
+                <a class="btn btn-primary" href="#footer-cta">领取新用户奖励</a>
+                <a class="btn btn-secondary" href="#faq">查看规则</a>
+              </div>
+            </div>
+            <div class="reward-stack">
+              <div class="reward-item">
+                <strong>$6,200</strong>
+                <span>新用户任务总奖励，覆盖注册、入金和首单交易行为。</span>
+              </div>
+              <div class="reward-item">
+                <strong>VIP 手续费折扣</strong>
+                <span>通过等级体系和品牌高亮标签，增加长期留存动机。</span>
+              </div>
+              <div class="reward-item">
+                <strong>邀请返佣</strong>
+                <span>用清晰层级区分新客奖励与社区传播激励，避免页面噪音。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="security">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">Security</span>
+            <h2>安全与合规模块从“口号”升级为可解释的系统能力</h2>
+            <p>这里不依赖花哨插画，而是用安全矩阵、节点信息和风险控制结构去传达稳重感。</p>
+          </div>
+
+          <div class="security-grid">
+            <article class="security-panel">
+              <div class="security-top">
+                <div>
+                  <span class="section-kicker">Protection Matrix</span>
+                  <h3>账户安全总览</h3>
+                </div>
+                <div class="security-score">
+                  <strong>99.99%</strong>
+                  <span>稳定运行</span>
+                </div>
+              </div>
+
+              <div class="security-matrix">
+                <div class="security-card">
+                  <strong>冷热钱包隔离</strong>
+                  <span>降低单点风险，保障资产存储安全。</span>
+                </div>
+                <div class="security-card">
+                  <strong>多重签名</strong>
+                  <span>关键操作采用多维验证与权限分离。</span>
+                </div>
+                <div class="security-card">
+                  <strong>实时风控</strong>
+                  <span>异常行为监控与交易风险识别持续运行。</span>
+                </div>
+                <div class="security-card">
+                  <strong>账户防护</strong>
+                  <span>登录、提现和 API 访问具备多层保护策略。</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="security-copy">
+              <span class="section-kicker">Why It Matters</span>
+              <h3>安全感是注册转化的重要前提</h3>
+              <p>对于首次访问的用户，平台是否值得信任往往决定了是否继续注册。通过清晰、结构化、可解释的安全模块，能够显著降低疑虑。</p>
+              <ul class="security-list">
+                <li>在首页中后段强化安全信息，承接用户看完产品后的风险评估。</li>
+                <li>让“资金安全”“账户安全”“系统稳定”分别有独立表达，不再混为一句话。</li>
+                <li>采用冷色调、细边框和低噪声数据卡，建立稳重的金融科技视觉气质。</li>
+              </ul>
+              <a class="btn btn-secondary" href="#footer-cta">了解更多安全策略</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-header" style="margin-left:auto; margin-right:auto; text-align:center;">
+            <span class="section-kicker" style="margin-left:auto; margin-right:auto;">FAQ</span>
+            <h2>把注册前的常见疑虑集中解决掉</h2>
+            <p>FAQ 是转化收口前的最后一道解释层，用更轻量的信息帮助用户做决定。</p>
+          </div>
+
+          <div class="faq-wrap">
+            <article class="faq-item open">
+              <button class="faq-question" type="button">
+                <span>这个首页重设计主要解决了什么问题？</span>
+                <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              </button>
+              <div class="faq-answer">
+                <p>主要解决信息杂乱、信任感不足和 CTA 不聚焦的问题。通过更清晰的模块顺序和统一动作路径，让用户更容易从“了解平台”走到“立即注册”。</p>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button class="faq-question" type="button">
+                <span>为什么采用深色科技金融风，而不是更强的活动促销风？</span>
+                <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              </button>
+              <div class="faq-answer">
+                <p>深色金融风更容易建立“专业、稳定、可信”的平台感，特别适合交易场景；活动信息可以强调，但不应该破坏整体的高级感和品牌信任。</p>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button class="faq-question" type="button">
+                <span>为什么首页 CTA 只保留少数几种文案？</span>
+                <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              </button>
+              <div class="faq-answer">
+                <p>统一 CTA 可以减少用户决策成本。首页核心动作建议始终围绕“立即注册”“开始交易”“下载 App”展开，避免每个模块都使用不同文案造成认知分散。</p>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button class="faq-question" type="button">
+                <span>这版页面适合继续落成 Figma 吗？</span>
+                <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              </button>
+              <div class="faq-answer">
+                <p>适合。当前原型已经把视觉基调、模块结构、交互重点和内容层级明确下来，可以作为桌面端首页高保真的直接参考，再进一步拆成组件和响应式版本。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <section class="footer-cta" id="footer-cta">
+          <span class="section-kicker">Final CTA</span>
+          <h2>立即开始你的全球交易体验</h2>
+          <p>这版页面围绕“深色科技金融风 + 更强信任 + 更高转化”设计，适合作为 BingX 首页重设计的高保真方向稿。</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="#top">立即注册</a>
+            <a class="btn btn-secondary" href="#top">下载 App</a>
+          </div>
+        </section>
+
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="#top">
+              <span class="brand-mark">BX</span>
+              <span class="brand-copy">
+                <span>BingX Neo</span>
+                <span>Prototype Page</span>
+              </span>
+            </a>
+            <p>本页面是根据“科技金融、深色、高转化”规范制作的高保真网页原型，可作为后续 Figma 设计和前端落地参考。</p>
+          </div>
+
+          <div class="footer-links">
+            <div class="footer-column">
+              <strong>产品</strong>
+              <a href="#products">现货</a>
+              <a href="#products">合约</a>
+              <a href="#scenarios">跟单</a>
+            </div>
+            <div class="footer-column">
+              <strong>方案</strong>
+              <a href="#security">安全中心</a>
+              <a href="#rewards">激励计划</a>
+              <a href="#faq">常见问题</a>
+            </div>
+            <div class="footer-column">
+              <strong>体验</strong>
+              <a href="#top">桌面端</a>
+              <a href="#footer-cta">移动端</a>
+              <a href="#footer-cta">下载 App</a>
+            </div>
+            <div class="footer-column">
+              <strong>设计说明</strong>
+              <a href="#top">深色科技金融风</a>
+              <a href="#products">高转化结构</a>
+              <a href="#security">专业信任感</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>Redesign concept for BingX landing page.</span>
+          <span>Built as a self-contained Jekyll preview page.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const tabs = document.querySelectorAll(".scenario-tab");
+      const panels = document.querySelectorAll(".scenario-panel");
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", function () {
+          const targetId = tab.getAttribute("data-target");
+          tabs.forEach((item) => {
+            item.classList.remove("active");
+            item.setAttribute("aria-selected", "false");
+          });
+          panels.forEach((panel) => panel.classList.remove("active"));
+
+          tab.classList.add("active");
+          tab.setAttribute("aria-selected", "true");
+          const target = document.getElementById(targetId);
+          if (target) {
+            target.classList.add("active");
+          }
+        });
+      });
+
+      const faqItems = document.querySelectorAll(".faq-item");
+      faqItems.forEach((item) => {
+        const button = item.querySelector(".faq-question");
+        button.addEventListener("click", function () {
+          const isOpen = item.classList.contains("open");
+          faqItems.forEach((node) => node.classList.remove("open"));
+          if (!isOpen) {
+            item.classList.add("open");
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
